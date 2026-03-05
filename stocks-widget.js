@@ -463,7 +463,8 @@
     <div class="rows-select-wrap">
       <label for="sw-rowsSelect">Show</label>
       <select class="rows-select" id="sw-rowsSelect">
-        <option value="100" selected>100 rows</option>
+        <option value="50" selected>50 rows</option>
+        <option value="100">100 rows</option>
         <option value="250">250 rows</option>
         <option value="500">500 rows</option>
       </select>
@@ -541,7 +542,7 @@
     sortCol:        'SYMBOL',
     sortDir:        'asc',
     page:           1,
-    rowsPerPage:    100,
+    rowsPerPage:    50,
     query:          '',
     filterCurrency: new Set(),
     filterRegion:   new Set(),
