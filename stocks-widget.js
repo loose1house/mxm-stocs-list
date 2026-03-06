@@ -493,12 +493,12 @@
   /* ─── Config ──────────────────────────────────────────── */
   const TABS = [
     { label: 'Stocks',          file: 'https://pub-d291625fc8bc4c62a84c320d93b8daa9.r2.dev/stocks.json'          },
+    { label: 'ETF',             file: 'https://pub-d291625fc8bc4c62a84c320d93b8daa9.r2.dev/etf.json'             },
     { label: 'Options',         file: 'https://pub-d291625fc8bc4c62a84c320d93b8daa9.r2.dev/options.json'         },
     { label: 'Futures',         file: 'https://pub-d291625fc8bc4c62a84c320d93b8daa9.r2.dev/futures.json'         },
     { label: 'Futures Options', file: 'https://pub-d291625fc8bc4c62a84c320d93b8daa9.r2.dev/futures_options.json' },
     { label: 'Warrants',        file: 'https://pub-d291625fc8bc4c62a84c320d93b8daa9.r2.dev/warrants.json'        },
     { label: 'Metals',          file: 'https://pub-d291625fc8bc4c62a84c320d93b8daa9.r2.dev/metals.json'          },
-    { label: 'ETF',             file: 'https://pub-d291625fc8bc4c62a84c320d93b8daa9.r2.dev/etf.json'             },
   ];
 
   const ALLOWED_CURRENCIES = new Set([
@@ -669,7 +669,9 @@
       ...allCurrencies.filter(c => !PRIORITY_CURRENCIES.includes(c)),
     ];
     updateMultiselect(filterCurrencyEl, state.filterCurrency, sortedCurrencies);
-    updateMultiselect(filterRegionEl,   state.filterRegion,   getUniqueValues(regionSource,   'REGION'),   true);
+    const allRegions = getUniqueValues(regionSource, 'REGION');
+    const sortedRegions = ['US', ...allRegions.filter(r => r !== 'US')];
+    updateMultiselect(filterRegionEl,   state.filterRegion,   sortedRegions,   true);
     updateMultiselect(filterExchangeEl, state.filterExchange, getUniqueValues(exchangeSource, 'EXCHANGE'));
     updateClearAllBtn();
   }
