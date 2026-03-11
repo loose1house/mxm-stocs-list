@@ -7,7 +7,14 @@
  *      <script src="https://cdn.jsdelivr.net/gh/USERNAME/REPO@VERSION/stocks-widget.js"></script>
  *
  * Все стили изолированы под классом .stocks-widget — на другие элементы страницы не влияют.
+ *   3. Опционально — ограничить категории через data-source:
+ *      <script src="..." data-source="Stocks, ETF, Metals"></script>
  */
+
+// document.currentScript доступен только во время синхронного выполнения скрипта,
+// поэтому захватываем его ДО входа в IIFE.
+const _widgetScript = document.currentScript;
+
 (function () {
   'use strict';
 
@@ -491,7 +498,7 @@
 </div>`;
 
   /* ─── Config ──────────────────────────────────────────── */
-  const TABS = [
+  const ALL_TABS = [
     { label: 'Stocks',          file: 'https://pub-d291625fc8bc4c62a84c320d93b8daa9.r2.dev/stocks.json'          },
     { label: 'ETF',             file: 'https://pub-d291625fc8bc4c62a84c320d93b8daa9.r2.dev/etf.json'             },
     { label: 'Options',         file: 'https://pub-d291625fc8bc4c62a84c320d93b8daa9.r2.dev/options.json'         },
@@ -500,6 +507,13 @@
     { label: 'Warrants',        file: 'https://pub-d291625fc8bc4c62a84c320d93b8daa9.r2.dev/warrants.json'        },
     { label: 'Metals',          file: 'https://pub-d291625fc8bc4c62a84c320d93b8daa9.r2.dev/metals.json'          },
   ];
+
+  // Читаем data-source из тега <script>. Если атрибут отсутствует или пуст — показываем все категории.
+  const _rawSource = _widgetScript && _widgetScript.dataset.source;
+  const _allowedSources = _rawSource
+    ? new Set(_rawSource.split(',').map(s => s.trim()).filter(Boolean))
+    : null;
+  const TABS = _allowedSources ? ALL_TABS.filter(t => _allowedSources.has(t.label)) : ALL_TABS;
 
   const ALLOWED_CURRENCIES = new Set([
     'EUR', 'USD', 'CAD', 'CHF', 'CNH', 'CZK', 'DKK', 'GBP', 'HKD', 'HUF',
