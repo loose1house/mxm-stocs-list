@@ -9,6 +9,9 @@
  * Все стили изолированы под классом .stocks-widget — на другие элементы страницы не влияют.
  *   3. Опционально — ограничить категории через data-source:
  *      <script src="..." data-source="Stocks, ETF, Metals"></script>
+ *   4. Опционально — задать количество строк по умолчанию через data-rows:
+ *      <script src="..." data-rows="25"></script>
+ *      Допустимые значения: 25, 50, 100, 250, 500 (по умолчанию 50)
  */
 
 // document.currentScript доступен только во время синхронного выполнения скрипта,
@@ -470,7 +473,8 @@ const _widgetScript = document.currentScript;
     <div class="rows-select-wrap">
       <label for="sw-rowsSelect">Show</label>
       <select class="rows-select" id="sw-rowsSelect">
-        <option value="50" selected>50 rows</option>
+        <option value="25">25 rows</option>
+        <option value="50">50 rows</option>
         <option value="100">100 rows</option>
         <option value="250">250 rows</option>
         <option value="500">500 rows</option>
@@ -509,6 +513,9 @@ const _widgetScript = document.currentScript;
   ];
 
   // Читаем data-source из тега <script>. Если атрибут отсутствует или пуст — показываем все категории.
+  const _rawRows   = _widgetScript && parseInt(_widgetScript.dataset.rows, 10);
+  const _initRows  = [25, 50, 100, 250, 500].includes(_rawRows) ? _rawRows : 50;
+
   const _rawSource = _widgetScript && _widgetScript.dataset.source;
   const _allowedSources = _rawSource
     ? new Set(_rawSource.split(',').map(s => s.trim()).filter(Boolean))
@@ -546,6 +553,7 @@ const _widgetScript = document.currentScript;
   const filterExchangeEl = W.querySelector('#sw-filterExchange');
   const clearAllBtn      = W.querySelector('#sw-clearAllFilters');
   const rowsSelect       = W.querySelector('#sw-rowsSelect');
+  rowsSelect.value = String(_initRows);
 
   /* ─── State ───────────────────────────────────────────── */
   const state = {
@@ -556,7 +564,7 @@ const _widgetScript = document.currentScript;
     sortCol:        'SYMBOL',
     sortDir:        'asc',
     page:           1,
-    rowsPerPage:    50,
+    rowsPerPage:    _initRows,
     query:          '',
     filterCurrency: new Set(),
     filterRegion:   new Set(),
